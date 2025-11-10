@@ -23,7 +23,7 @@ export class Renderer {
   async init() {
     const gl = this.gl;
 
-    // ----- Load shaders -----
+    //  Load shaders 
     const vsSrc = await fetch("./shaders/basic.vert.glsl").then(r => r.text());
     const fsSrc = await fetch("./shaders/basic.frag.glsl").then(r => r.text());
 
@@ -66,7 +66,7 @@ export class Renderer {
     gl.viewport(0, 0, gl.drawingBufferWidth, gl.drawingBufferHeight);
   }
 
-  // ---------- Shader helpers ----------
+  //  Shader helpers 
 
   compile(type, src) {
     const gl = this.gl;
@@ -103,7 +103,7 @@ export class Renderer {
     return prog;
   }
 
-  // ---------- Mesh creation ----------
+  //  Mesh creation 
 
   createLines(name, positions) {
     const gl = this.gl;
@@ -120,7 +120,7 @@ export class Renderer {
   }
 
   createAxes() {
-    // Origin merkezli X, Y, Z eksenleri (3 birim)
+    // Origin merkezli X, Y, Z eksenleri
     const p = new Float32Array([
       // X axis
       0, 0, 0, 3, 0, 0,
@@ -136,7 +136,7 @@ export class Renderer {
     const gl = this.gl;
     const s = size / 2;
 
-    // 12 üçgen, 36 vertex (pozisyon)
+    // 12 üçgen, 36 vertex 
     const v = new Float32Array([
       // Front
       -s, -s,  s,
@@ -198,7 +198,7 @@ export class Renderer {
     };
   }
 
-  // ---------- Drawing ----------
+  //  Drawing 
 
   drawMesh(mesh, M, V, P) {
     if (!mesh) return;

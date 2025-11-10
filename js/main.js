@@ -15,7 +15,7 @@ import { OrbitCamera } from "./camera.js";
 import { Renderer } from "./renderer.js";
 import { bezierPoint, sampleCurve } from "./bezier.js";
 
-// ---------- Setup ----------
+//Setup 
 
 const canvas = document.getElementById("gl");
 const r = new Renderer(canvas);
@@ -23,11 +23,11 @@ await r.init();
 
 const cam = new OrbitCamera();
 
-// Ana küp ve küçük küp (Bézier üzerindeki marker)
+// Ana küp ve küçük küp 
 r.createCube("cube", 1.0);
 r.createCube("cubeSmall", 0.3);
 
-// Bézier kontrol noktaları
+// Bezier kontrol noktaları
 const P0 = [-2, 0, 0];
 const P1 = [-1, 1.5, 1];
 const P2 = [1, 1.5, -1];
@@ -35,7 +35,7 @@ const P3 = [2, 0, 0];
 
 buildBezierMeshes();
 
-// ---------- UI Helpers ----------
+// UI Helpers 
 
 const $ = (id) => document.getElementById(id);
 
@@ -60,7 +60,7 @@ const fovEl = $("fov");
 const nearEl = $("near");
 const farEl = $("far");
 
-// Bézier
+// Bezier
 const tEl = $("t");
 const animEl = $("anim");
 const resetBtn = $("reset");
@@ -75,7 +75,7 @@ function valOr(el, def) {
   return el ? +el.value : def;
 }
 
-// ---------- Slider Değerlerini Yazdırma ----------
+//  Slider 
 
 function bindSliderDisplay(inputId, displayId, digits = 2) {
   const input = document.getElementById(inputId);
@@ -86,7 +86,7 @@ function bindSliderDisplay(inputId, displayId, digits = 2) {
     display.textContent = v.toFixed(digits);
   };
   input.addEventListener("input", update);
-  update(); // başlangıç değeri
+  update();
 }
 
 // Transform
@@ -108,10 +108,10 @@ bindSliderDisplay("fov", "fovVal", 0);
 bindSliderDisplay("near", "nearVal", 2);
 bindSliderDisplay("far", "farVal", 1);
 
-// Bézier t
+// Bezier t
 bindSliderDisplay("t", "tVal", 3);
 
-// ---------- Kamera Sliderları ----------
+//  Camera Sliders
 
 if (camTheta)
   camTheta.addEventListener("input", () => {
@@ -128,7 +128,7 @@ if (camR)
     cam.r = +camR.value;
   });
 
-// ---------- Reset Butonu ----------
+//  Reset Button
 
 if (resetBtn) {
   resetBtn.addEventListener("click", () => {
@@ -177,7 +177,7 @@ if (resetBtn) {
   });
 }
 
-// ---------- View Space Toggle (sadece label & JSON) ----------
+//  View Space Toggle 
 
 let spaceMode = 0; // 0: Camera, 1: Clip, 2: Screen
 
@@ -196,7 +196,7 @@ function updateViewSpaceButton() {
   else viewSpaceBtn.textContent = "Mode: Screen space";
 }
 
-// ---------- Matrisler ----------
+//  Matrix 
 
 function computeM() {
   const tx = valOr(txEl, 0);
@@ -258,7 +258,7 @@ function computeP() {
   }
 }
 
-// ---------- Bézier ----------
+//  Bezier 
 
 function buildBezierMeshes() {
   const curve = sampleCurve(P0, P1, P2, P3, 100);
@@ -284,7 +284,7 @@ function tickBezier(dt) {
   if (tEl) tEl.dispatchEvent(new Event("input")); // label güncelle
 }
 
-// ---------- Matris JSON gösterimi ----------
+//  Matris JSON gösterimi 
 
 function updateMatText(M, V, P) {
   if (!matTextEl) return;
@@ -309,7 +309,7 @@ function updateMatText(M, V, P) {
   matTextEl.textContent = JSON.stringify(obj, null, 2);
 }
 
-// ---------- Render Loop ----------
+//  Render Loop 
 
 let last = performance.now();
 
@@ -337,7 +337,7 @@ function loop() {
     r.drawMesh(r.meshes.axes, I(), V, P);
   }
 
-  // 3) Bézier eğrisi & kontrol poligonu
+  // 3) Bezier eğrisi ve kontrol poligonu
   if (r.meshes.bezier) {
     r.drawMesh(r.meshes.bezier, I(), V, P);
   }
@@ -345,7 +345,7 @@ function loop() {
     r.drawMesh(r.meshes.ctrl, I(), V, P);
   }
 
-  // 4) Bézier üzerindeki küçük küp
+  // 4) Bezier üzerindeki küçük küp
   const pt = bezierPoint(tVal, P0, P1, P2, P3);
   const markerM = mul4(T(pt[0], pt[1], pt[2]), S(0.3, 0.3, 0.3));
   if (r.meshes.cubeSmall) {

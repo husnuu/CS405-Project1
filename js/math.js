@@ -1,4 +1,4 @@
-// ✅ Identity matrix (4x4)
+//  Identity matrix (4x4)
 export function I() {
   return new Float32Array([
     1,0,0,0,
@@ -8,7 +8,7 @@ export function I() {
   ]);
 }
 
-// ✅ Matrix multiplication (column-major)
+//  Matrix multiplication (column-major)
 export function mul4(a, b) {
   const o = new Float32Array(16);
   for (let c = 0; c < 4; c++) {
@@ -23,7 +23,7 @@ export function mul4(a, b) {
   return o;
 }
 
-// ✅ Translation matrix
+//  Translation matrix
 export function T(x, y, z) {
   const m = I();
   m[12] = x;
@@ -32,7 +32,7 @@ export function T(x, y, z) {
   return m;
 }
 
-// ✅ Scaling matrix
+//  Scaling matrix
 export function S(x, y, z) {
   const m = I();
   m[0] = x;
@@ -41,7 +41,7 @@ export function S(x, y, z) {
   return m;
 }
 
-// ✅ Rotation around X-axis
+// Rotation around X-axis
 export function Rx(a) {
   const c = Math.cos(a), s = Math.sin(a);
   const m = I();
@@ -50,7 +50,7 @@ export function Rx(a) {
   return m;
 }
 
-// ✅ Rotation around Y-axis
+//  Rotation around Y-axis
 export function Ry(a) {
   const c = Math.cos(a), s = Math.sin(a);
   const m = I();
@@ -59,7 +59,7 @@ export function Ry(a) {
   return m;
 }
 
-// ✅ Rotation around Z-axis
+// Rotation around Z-axis
 export function Rz(a) {
   const c = Math.cos(a), s = Math.sin(a);
   const m = I();
@@ -68,7 +68,7 @@ export function Rz(a) {
   return m;
 }
 
-// ✅ Camera lookAt (WebGL column-major version)
+// Camera lookAt (WebGL column-major version)
 export function lookAt(eye, target, up) {
   const ex = eye[0], ey = eye[1], ez = eye[2];
   const tx = target[0], ty = target[1], tz = target[2];
@@ -101,7 +101,7 @@ export function lookAt(eye, target, up) {
   return mul4(m, t); // note: m * T (WebGL style)
 }
 
-// ✅ Perspective projection
+// Perspective projection
 export function perspective(fovDeg, aspect, near, far) {
   const f = 1 / Math.tan((fovDeg * Math.PI / 180) / 2);
   const nf = 1 / (near - far);
@@ -113,7 +113,7 @@ export function perspective(fovDeg, aspect, near, far) {
   ]);
 }
 
-// ✅ Orthographic projection
+// Orthographic projection
 export function orthographic(left, right, bottom, top, near, far) {
   const rl = 1 / (right - left);
   const tb = 1 / (top - bottom);
