@@ -1,0 +1,278 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8" />
+  <title>CS405 Project 1 — Transformations, Projection, and Bézier</title>
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, sans-serif;
+      background: #02030a;
+      color: #111827;
+      overflow: hidden;
+    }
+
+    /* Üst canvas alanı */
+    #gl {
+      display: block;
+      width: 100vw;
+      height: calc(100vh - 170px);
+      background: #02030a;
+    }
+
+    /* Alt kontrol paneli */
+    #panel {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      padding: 10px 12px;
+      background: #f3f4ff;
+      border-top: 1px solid #cbd5f5;
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 12px;
+      font-size: 13px;
+    }
+
+    .card {
+      background: #ffffff;
+      border-radius: 10px;
+      padding: 8px 9px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.12);
+      border: 1px solid #e5e7eb;
+    }
+
+    .card b {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 13px;
+      color: #4f46e5;
+      letter-spacing: 0.02em;
+    }
+
+    label {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin: 2px 0;
+      color: #111827;
+    }
+
+    label span.title {
+      min-width: 70px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+    }
+
+    input[type="checkbox"] {
+      margin-left: auto;
+    }
+
+    select {
+      flex: 1;
+      padding: 2px 4px;
+      font-size: 12px;
+    }
+
+    .val {
+      min-width: 42px;
+      text-align: right;
+      font-size: 11px;
+      color: #6b7280;
+    }
+
+    button {
+      margin-top: 4px;
+      padding: 4px 6px;
+      font-size: 11px;
+      border-radius: 6px;
+      border: 1px solid #4f46e5;
+      background: #eef2ff;
+      color: #111827;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #e0e7ff;
+    }
+
+    details {
+      margin-top: 4px;
+      font-size: 11px;
+    }
+
+    pre {
+      white-space: pre-wrap;
+      max-height: 110px;
+      overflow: auto;
+      background: #f9fafb;
+      padding: 4px;
+      border-radius: 4px;
+      border: 1px solid #e5e7eb;
+    }
+  </style>
+</head>
+<body>
+  <!-- Ana WebGL canvas -->
+  <canvas id="gl"></canvas>
+
+  <!-- Kontrol Paneli -->
+  <div id="panel">
+    <!-- Part A: Transformations -->
+    <div class="card">
+      <b>Part A — Transformations</b>
+
+      <label>
+        <span class="title">Tx</span>
+        <input id="tx" type="range" min="-3" max="3" step="0.01" value="0">
+        <span id="txVal" class="val">0.00</span>
+      </label>
+
+      <label>
+        <span class="title">Ty</span>
+        <input id="ty" type="range" min="-3" max="3" step="0.01" value="0">
+        <span id="tyVal" class="val">0.00</span>
+      </label>
+
+      <label>
+        <span class="title">Tz</span>
+        <input id="tz" type="range" min="-6" max="0" step="0.01" value="-3">
+        <span id="tzVal" class="val">-3.00</span>
+      </label>
+
+      <label>
+        <span class="title">Rx (°)</span>
+        <input id="rx" type="range" min="0" max="360" step="1" value="0">
+        <span id="rxVal" class="val">0</span>
+      </label>
+
+      <label>
+        <span class="title">Ry (°)</span>
+        <input id="ry" type="range" min="0" max="360" step="1" value="0">
+        <span id="ryVal" class="val">0</span>
+      </label>
+
+      <label>
+        <span class="title">Rz (°)</span>
+        <input id="rz" type="range" min="0" max="360" step="1" value="0">
+        <span id="rzVal" class="val">0</span>
+      </label>
+
+      <label>
+        <span class="title">S</span>
+        <input id="s" type="range" min="0.2" max="3" step="0.01" value="1">
+        <span id="sVal" class="val">1.00</span>
+      </label>
+
+      <label>
+        <span class="title">Order</span>
+        <select id="order">
+          <option value="TRS">TRS (T-R-S)</option>
+          <option value="RTS">RTS (R-T-S)</option>
+          <option value="STR">STR (S-T-R)</option>
+        </select>
+      </label>
+      <small style="color:#6b7280;">(Order matters: compare TRS / RTS / STR)</small>
+    </div>
+
+    <!-- Part B: Camera -->
+    <div class="card">
+      <b>Part B — Camera (View)</b>
+
+      <label>
+        <span class="title">Orbit θ</span>
+        <input id="camTheta" type="range" min="0" max="360" step="1" value="40">
+        <span id="camThetaVal" class="val">40</span>
+      </label>
+
+      <label>
+        <span class="title">Orbit φ</span>
+        <input id="camPhi" type="range" min="5" max="85" step="1" value="35">
+        <span id="camPhiVal" class="val">35</span>
+      </label>
+
+      <label>
+        <span class="title">Radius</span>
+        <input id="camR" type="range" min="1.5" max="8" step="0.01" value="4">
+        <span id="camRVal" class="val">4.00</span>
+      </label>
+
+      <label>
+        <span class="title">Show Frustum</span>
+        <input id="showFrustum" type="checkbox" checked>
+      </label>
+
+      <label>
+        <span class="title">Show Axes</span>
+        <input id="showAxes" type="checkbox" checked>
+      </label>
+    </div>
+
+    <!-- Part C: Projection -->
+    <div class="card">
+      <b>Part C — Projection</b>
+
+      <label>
+        <span class="title">Mode</span>
+        <select id="projMode">
+          <option value="perspective">perspective</option>
+          <option value="orthographic">orthographic</option>
+        </select>
+      </label>
+
+      <label>
+        <span class="title">FOV (°)</span>
+        <input id="fov" type="range" min="20" max="100" step="1" value="60">
+        <span id="fovVal" class="val">60</span>
+      </label>
+
+      <label>
+        <span class="title">Near</span>
+        <input id="near" type="range" min="0.01" max="1" step="0.01" value="0.1">
+        <span id="nearVal" class="val">0.10</span>
+      </label>
+
+      <label>
+        <span class="title">Far</span>
+        <input id="far" type="range" min="5" max="50" step="0.1" value="20">
+        <span id="farVal" class="val">20.0</span>
+      </label>
+
+      <button id="viewSpace">Mode: Camera space</button>
+    </div>
+
+    <!-- Part D: Bézier -->
+    <div class="card">
+      <b>Part D — Bézier Curve</b>
+
+      <label>
+        <span class="title">t</span>
+        <input id="t" type="range" min="0" max="1" step="0.001" value="0">
+        <span id="tVal" class="val">0.000</span>
+      </label>
+
+      <label>
+        <span class="title">Animate</span>
+        <input id="anim" type="checkbox">
+      </label>
+
+      <button id="reset">Reset</button>
+
+      <details>
+        <summary>M, V, P (JSON)</summary>
+        <pre id="matText">{}</pre>
+      </details>
+    </div>
+  </div>
+
+  <!-- Main entry -->
+  <script type="module" src="js/main.js"></script>
+</body>
+</html>
